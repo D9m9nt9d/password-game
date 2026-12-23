@@ -1,14 +1,21 @@
 /// <reference types="jquery" />
 
+function RandomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+const rule0Num = RandomInt(3, 6)
+const rule1Str = String(RandomInt(0, 9))
+
 const rules = [
   {
-    label: 'Must have atleast 5 characters',
-    check: (input) => input.length >= 5
+    label: `Must have atleast ${rule0Num} characters`,
+    check: (input) => input.length >= rule0Num,
   },
   {
-    label: 'Must include a number',
-    check: (input) => /\d/.test(input)
-  }
+    label: `Your password must include the exact number of atoms in the observable universe or the digit ${rule1Str}`,
+    check: (input) => input.includes(rule1Str)
+  },
 ]
 
 function ruleOkay(rule, text) {
@@ -20,13 +27,26 @@ function ruleOkay(rule, text) {
   return true
 }
 
+let maxRule = 0
+
 function checkRules(text) {
   rules.forEach((rule, index) => {
     const isValid = ruleOkay(rule, text)
-    $(`#rule-${index}`).css({
-      order: isValid ? rules.length-index : -index
+    const ruleDiv = $(`#rule-${index}`)
+
+    ruleDiv.css({
+      order: isValid ? rules.length - index : -index
     })
-    $(`#rule-${index} #status`).toggleClass('valid', isValid)
+
+    ruleDiv.toggleClass('valid', isValid)
+
+    if (isValid) {
+      if (maxRule < index + 1) {
+        maxRule = index + 1
+      }
+    }
+
+    ruleDiv.toggleClass('hidden', index > maxRule)
   })
 }
 
@@ -35,15 +55,15 @@ function main() {
 
   rules.forEach((rule, index) => {
     rulesDiv.append(`
-      <div id="rule-${index}" class="rule" style="order: ${rules.length-index};">
-        <p>Rule ${index+1}</p>
+      <div id="rule-${index}" class="rule hidden" style="order: ${rules.length - index};">
         <div>
           <svg id="status" viewBox="0 0 24 24">
             <line class="a" x1="0" y1="0" x2="1" y2="0" />
             <line class="b" x1="0" y1="0" x2="1" y2="0" />
           </svg>
-          <p>${rule.label}</p>
+          <p>Rule ${index + 1}</p>
         </div>
+        <p>${rule.label}</p>
       </div>
     `)
   })

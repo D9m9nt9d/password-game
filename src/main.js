@@ -1,26 +1,51 @@
 /// <reference types="jquery" />
 
+// Helper functions
+
 function RandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-const rule0Num = RandomInt(3, 6)
-const rule1Str = String(RandomInt(0, 9))
+// The Rules
+//
+// {
+//  argument?: string or number
+//  label: string, use {ARG} to replace it with argument
+//  check?: function(password, argument) => boolean
+//  onUnlock?: function() that fires when the rule becomes visible for the first time (if all rules before it were okay)
+// }
+//
+// dont change the argument directly, instead use changeRuleArgument(ruleIndex, newArgument)
+// onUnlock doesn't fire for the first rule
 
 const rules = [
   {
-    label: `Must have atleast ${rule0Num} characters`,
-    check: (input) => input.length >= rule0Num,
+    argument: RandomInt(3, 6),
+    label: 'Must have at least {ARG} characters',
+    check: (input, arg) => input.length >= arg,
   },
   {
-    label: `Your password must include the exact number of atoms in the observable universe or the digit ${rule1Str}`,
-    check: (input) => input.includes(rule1Str)
-  },
-]
+    argument: RandomInt(0, 9),
+    label: 'Your password must include the exact number of atoms in the observable universe or the digit {ARG}',
+    check: (input, arg) => input.includes(arg),
+    onUnlock: () => console.log('hi2'),
+  }
+];
+
+// Rule functions
+
+function changeRuleArgument(index, newArg) {
+  const rule = rules[index];
+  rule.argument = newArg;
+  $(`#rule-${index} p`).text(
+    rule.label.replaceAll('{ARG}', newArg)
+  );
+  checkRule(rules[index], index, $('#password-input').val());
+}
 
 function ruleOkay(rule, text) {
   const check = rule.check
-  if (check && !check(text)) {
+  if (check && !check(text, rule.argument)) {
     return false
   }
 
@@ -29,26 +54,32 @@ function ruleOkay(rule, text) {
 
 let maxRule = 0
 
-function checkRules(text) {
-  rules.forEach((rule, index) => {
-    const isValid = ruleOkay(rule, text)
-    const ruleDiv = $(`#rule-${index}`)
-
-    ruleDiv.css({
-      order: isValid ? rules.length - index : -index
-    })
-
-    ruleDiv.toggleClass('valid', isValid)
-
-    if (isValid) {
-      if (maxRule < index + 1) {
-        maxRule = index + 1
-      }
-    }
-
-    ruleDiv.toggleClass('hidden', index > maxRule)
+function checkRule(rule, index, text) {
+  const isValid = ruleOkay(rule, text)
+  const ruleDiv = $(`#rule-${index}`)
+  
+  ruleDiv.toggleClass('valid', isValid)
+  ruleDiv.css({
+    order: isValid ? rules.length - index : -index
   })
+
+  if (isValid) {
+    const nextIndex = index + 1
+
+    if (maxRule < nextIndex) {
+      maxRule = nextIndex
+      rules[nextIndex]?.onUnlock?.()
+    }
+  }
+
+  ruleDiv.toggleClass('hidden', index > maxRule)
 }
+
+function checkAllRules(text) {
+  rules.forEach((rule, index) => checkRule(rule, index, text))
+}
+
+// Main function
 
 function main() {
   const rulesDiv = $('#rules')
@@ -63,7 +94,7 @@ function main() {
           </svg>
           <p>Rule ${index + 1}</p>
         </div>
-        <p>${rule.label}</p>
+        <p>${rule.label.replaceAll('{ARG}', rule.argument)}</p>
       </div>
     `)
   })
@@ -71,11 +102,13 @@ function main() {
   const input = $('#password-input')
 
   input.on({
-    'input': (e) => {
+    'input': () => {
       const password = input.val();
-      checkRules(password)
+      checkAllRules(password)
     }
   })
 }
+
+// Init
 
 $(main);

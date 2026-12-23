@@ -48,7 +48,7 @@ body {
 #rules {
   height: 1rem;
   line-height: 0;
-  margin: 2rem 0;
+  margin: 2rem 0 12rem 0;
   gap: 1rem;
   display: flex;
   flex-direction: column;

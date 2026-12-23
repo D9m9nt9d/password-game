@@ -6,6 +6,11 @@ function RandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+// TODOs:
+// Add sounds for typing, succeeding or failing a rule
+// Change border colors to something nicer
+// Animate the rule list
+
 // The Rules
 //
 // {

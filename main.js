@@ -262,6 +262,7 @@ const rules = [
     label: () => 'The length of your password must be a prime number',
     check: (input) => isPrime(countChars(input)),
   },
+  
   {
     label: () => `Your password is exhausted. Let it rest: don't type for 10 seconds`,
     check: () => Date.now() - lastTypedAt >= 10000,

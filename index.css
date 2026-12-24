@@ -5,7 +5,7 @@
   color-scheme: light dark;
   --background-color: light-dark(white, #121212);
 
-  --background-element: light-dark(#f1f0ef, #3a3a38);
+  --background-element: light-dark(#fffcf8, #3a3a38);
   --border-color: light-dark(#e0ad1f99, #e0ad1f99);
 }
 
@@ -124,6 +124,11 @@ body {
 
 .hidden {
   display: none;
+}
+
+.bottom-margin {
+  order: 99999;
+  min-height: 1rem;
 }
 
 /* 1 rem equals 10 px or 8px on smaller devices */

@@ -502,16 +502,19 @@ function checkRule(index, setMaxRule, text) {
     }
   }
 
-  if (isValid) {
-    if (!rule.previousValid) playSound(successSound)
-  } else {
-    if (rule.previousValid) playSound(failSound)
-  }
-  rule.previousValid = isValid
-
   const ruleDiv = $(`#rule-${index}`)
   const isShown = index <= maxRule
   const wasHidden = ruleDiv.hasClass('hidden')
+
+  if (isShown) {
+    if (isValid) {
+      if (!rule.previousValid) playSound(successSound)
+    } else {
+      if (rule.previousValid) playSound(failSound)
+    }
+    rule.previousValid = isValid
+  }
+
   ruleDiv.toggleClass('hidden', !isShown)
   ruleDiv.css({
     order: isValid ? rules.length - index : -index

@@ -64,8 +64,55 @@ function getNepalTime() {
   })
 }
 
+function toWords(n) {
+  const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+  if (n < 20) return ones[n]
+  if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? `-${ones[n % 10]}` : '')
+  return `${ones[Math.floor(n / 100)]} hundred` + (n % 100 ? ` ${toWords(n % 100)}` : '')
+}
+
+function daysUntilNewYear(now = new Date()) {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return (Date.UTC(now.getFullYear() + 1, 0, 1) - today) / 86400000
+}
+
+function countOf(text, char) {
+  return [...text].filter(c => c === char).length
+}
+
+function areNeighbors(text, a, b) {
+  return text.includes(a + b) || text.includes(b + a)
+}
+
+function spaced(text) {
+  return text.replaceAll('-', ' ')
+}
+
+const NATO = {
+  A: 'al(fa|pha)', B: 'bravo', C: 'charlie', D: 'delta', E: 'echo', G: 'golf', I: 'india',
+  J: 'juliett?', L: 'lima', M: 'mike', N: 'november', O: 'oscar', P: 'papa', R: 'romeo',
+  S: 'sierra', T: 'tango', U: 'uniform', W: 'whiske?y', Z: 'zulu',
+}
+
+function includesNato(text, word) {
+  return new RegExp([...word].map(letter => NATO[letter]).join('[ -]?'), 'i').test(text)
+}
+
+const MORSE = {
+  A: '.-', C: '-.-.', D: '-..', F: '..-.', G: '--.', L: '.-..', N: '-.',
+  O: '---', S: '...', T: '-', U: '..-', W: '.--', X: '-..-',
+}
+
+function includesMorse(text, word) {
+  const pattern = [...word].map(letter => MORSE[letter].replaceAll('.', '\\.')).join(' ?')
+  return new RegExp(pattern).test(text)
+}
+
 // TODOs:
-// Add sounds for typing, succeeding or failing a rule
+// Add win screen
+// Add sound for typing
 // Change border colors to something nicer
 // Animate the rule list
 
@@ -116,7 +163,7 @@ const rules = [
     },
     check(input) {
       if (this.temperature === true) return true
-      return this.temperature !== undefined 
+      return this.temperature !== undefined
         && [-1, 0, 1].some(off => input.includes(this.temperature + off))
     },
     onUnlock() {
@@ -262,12 +309,96 @@ const rules = [
     label: () => 'The length of your password must be a prime number',
     check: (input) => isPrime(countChars(input)),
   },
-  
+  { // 24
+    argument: RandomInt(7, 12),
+    label: (arg) => `Your password must have no more than ${arg} spaces`,
+    check: (input, arg) => countOf(input, ' ') <= arg,
+  },
   {
-    label: () => `Your password is exhausted. Let it rest: don't type for 10 seconds`,
+    label: () => 'Must include a currency symbol.',
+    check: (input) => /\p{Sc}/u.test(input),
+  },
+  {
+    label: () => 'Must include a Greek letter',
+    check: (input) => /(?=\p{L})\p{Script=Greek}/u.test(input),
+  },
+  {
+    label: () => 'Must include a word that uses all 5 vowels (a, e, i, o, u)',
+    check: (input) => (input.toLowerCase().match(/\p{L}+/gu) ?? []).some(word => [...'aeiou'].every(v => word.includes(v))),
+  },
+  {
+    label: () => 'Must include exactly 3 different noble gas symbols',
+    check: (input) => ['He', 'Ne', 'Ar', 'Kr', 'Xe', 'Rn'].filter(gas => input.includes(gas)).length === 3,
+  },
+  {
+    label: () => 'Must include the number of days until New Year, in English words',
+    check: (input) => includesIgnoreCase(spaced(input), spaced(toWords(daysUntilNewYear()))),
+  },
+  {
+    label: () => `The cats are hungry. Give them exactly ${rules[13].argument} fish 🐟`,
+    check: (input) => countOf(input, '🐟') === rules[13].argument,
+  },
+  { // 31
+    argument: RandomFromArray(['CAT', 'DOG', 'SALMON', 'SUN', 'MOON', 'URANUS', 'PIZZA', 'WIZARD', 'BANANA', 'JAZZ']),
+    label: (arg) => `Spell "${arg}" in the NATO phonetic alphabet`,
+    check: (input, arg) => includesNato(input, arg),
+  },
+  {
+    argument: RandomFromArray(['SOS', 'CAT', 'DOG', 'SUN', 'OWL', 'FOX']),
+    label: (arg) => `Spell "${arg}" in Morse code`,
+    check: (input, arg) => includesMorse(input, arg),
+  },
+  {
+    argument: RandomFromArray([['cat', '⠉⠁⠞'], ['fish', '⠋⠊⠎⠓']]),
+    label: (arg) => `The blind ${arg[0]} inspector needs "${arg[0]}" in Braille`,
+    check: (input, arg) => input.includes(arg[1]),
+  },
+  { // 34
+    label: () => 'Must include an Egyptian hieroglyph',
+    check: (input) => /\p{Script=Egyptian_Hieroglyphs}/u.test(input),
+  },
+  {
+    label: () => `Say "success" in Klingon`,
+    check: (input) => input.includes("Qapla'"),
+  },
+  {
+    label: () => 'Must include a zero-width space. It is between the brackets, if you need it: [\u200B]',
+    check: (input) => input.includes('\u200B'),
+  },
+  {
+    label: () => 'Must include the scientific name of the domestic cat',
+    check: (input) => includesIgnoreCase(spaced(input), 'Felis catus'),
+  },
+  {
+    label: () => 'Include the name for the fear of long words',
+    check: (input) => includesIgnoreCase(input, 'hippopotomonstrosesquippedaliophobia'),
+  },
+  {
+    label: () => 'Include the full 58-letter name of the famous village in Wales',
+    check: (input) => includesIgnoreCase(input, 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch'),
+  },
+  {
+    label: () => 'Include the English alphabet backwards (without spaces or comas)',
+    check: (input) => includesIgnoreCase(input, 'zyxwvutsrqponmlkjihgfedcba'),
+  },
+  {
+    label: () => 'You\'re almost there! Include the number of vowels (a, e, i, o, u) in your password, in English words',
+    check: (input) => includesIgnoreCase(spaced(input), spaced(toWords(input.match(/[aeiou]/gi)?.length ?? 0))),
+  },
+  {
+    label: () => 'Are you sure about this password? Type "yes, I am sure" in reverse',
+    check: (input) => spaced(input).includes('erus ma I ,sey'),
+  },
+  { // 43
+    label: () => `And finally, look at what you have acomplished and let your password rest: don't type for 10 seconds`,
     check: () => Date.now() - lastTypedAt >= 10000,
   },
 ];
+
+for (let i = 0; i < rules.length - 1; i++) {
+  const rule = rules[i]
+  // rule.check = () => true
+}
 
 // General functions
 
@@ -328,6 +459,34 @@ function ruleOkay(rule, text) {
   return true
 }
 
+const successSound = new Audio('assets/success-2.mp3');
+successSound.volume = 0.6;
+const failSound = new Audio('assets/fail-2.mp3');
+failSound.volume = 0.6;
+
+const MAX_SOUNDS = 5
+const playing = new Map()
+
+function cloneAudio(sound) {
+  const clone = sound.cloneNode()
+  clone.volume = sound.volume
+  clone.playbackRate = sound.playbackRate
+  return clone
+}
+
+function playSound(sound) {
+  const count = playing.get(sound) || 0
+  if (count >= MAX_SOUNDS) return
+
+  playing.set(sound, count + 1)
+
+  const clone = cloneAudio(sound)
+  const done = () => playing.set(sound, playing.get(sound) - 1)
+
+  clone.addEventListener('ended', done, { once: true })
+  clone.play().catch(done)
+}
+
 let maxRule = 0
 
 function checkRule(index, setMaxRule, text) {
@@ -343,13 +502,25 @@ function checkRule(index, setMaxRule, text) {
     }
   }
 
-  const ruleDiv = $(`#rule-${index}`)
+  if (isValid) {
+    if (!rule.previousValid) playSound(successSound)
+  } else {
+    if (rule.previousValid) playSound(failSound)
+  }
+  rule.previousValid = isValid
 
-  ruleDiv.toggleClass('hidden', index > maxRule)
-  ruleDiv.toggleClass('valid', isValid)
+  const ruleDiv = $(`#rule-${index}`)
+  const isShown = index <= maxRule
+  const wasHidden = ruleDiv.hasClass('hidden')
+  ruleDiv.toggleClass('hidden', !isShown)
   ruleDiv.css({
     order: isValid ? rules.length - index : -index
   })
+
+  if (isShown) {
+    if (isValid && wasHidden) ruleDiv[0].offsetHeight // render invalid state first
+    ruleDiv.toggleClass('valid', isValid)
+  }
 
   return isValid
 }
@@ -362,6 +533,7 @@ function checkAllRules(text, startingFrom = 0) {
     const isValid = checkRule(i, areAllPreviousValid, text)
     if (!isValid) areAllPreviousValid = false
   }
+
   return areAllPreviousValid
 }
 

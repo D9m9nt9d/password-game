@@ -31,7 +31,7 @@ body {
   min-width: min(30rem, 90vw);
   max-width: 90vw;
   resize: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 
   font-size: 2rem;
   padding: 0.5rem 0.7rem;
@@ -101,13 +101,16 @@ body {
   stroke-linecap: round;
   transition: stroke 0.4s;
 }
+
 #status line {
   vector-effect: non-scaling-stroke;
   transition: transform 0.4s ease;
 }
+
 #status .a {
   transform: translate(2px, 2px) rotate(45deg) scaleX(28);
 }
+
 #status .b {
   transform: translate(2px, 22px) rotate(-45deg) scaleX(28);
 }
@@ -115,9 +118,11 @@ body {
 .rule.valid #status {
   stroke: limegreen;
 }
+
 .rule.valid #status .a {
   transform: translate(2px, 12.5px) rotate(50deg) scaleX(10);
 }
+
 .rule.valid #status .b {
   transform: translate(8.5px, 20px) rotate(-50deg) scaleX(20.5);
 }

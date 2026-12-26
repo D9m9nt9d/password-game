@@ -10,10 +10,10 @@ White theme:<br>
 Dark theme:<br>
 <img width="500" alt="Dark theme" src="https://github.com/user-attachments/assets/b860c6dd-6dcc-4f0a-b844-902ef7f3bf9b" />
 
-Currently it has 24 rules, most of them are pretty simple
+Currently it has 43 rules, most of them are pretty simple
 <details>
   <summary>Click to see all the rules</summary>
-  <br/>
+  <br>
   
   1. Must have at least 3–6 characters.
   2. Your password must include the exact number of atoms in the observable universe or the digit 0–9.

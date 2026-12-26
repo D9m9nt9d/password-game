@@ -90,6 +90,22 @@ function spaced(text) {
   return text.replaceAll('-', ' ')
 }
 
+function getDigitsSum(text) {
+  let sum = null
+  for (const char of text) {
+    const num = Number(char)
+    if (!isNaN(num)) {
+      if (sum === null) sum = num
+      else sum += num
+    }
+  }
+  return sum
+}
+
+function getVowels(text) {
+  return text.match(/[aeiou]/gi) || []
+}
+
 const NATO = {
   A: 'al(fa|pha)', B: 'bravo', C: 'charlie', D: 'delta', E: 'echo', G: 'golf', I: 'india',
   J: 'juliett?', L: 'lima', M: 'mike', N: 'november', O: 'oscar', P: 'papa', R: 'romeo',
@@ -195,10 +211,7 @@ const rules = [
     argument: RandomInt(50, 60),
     label: (arg) => `The digits in your password must add up to exactly ${arg}`,
     check: (input, arg) => {
-      const digits = input.match(/\d/g) || [];
-      const sum = digits.reduce((a, b) => a + Number(b), 0);
-
-      return sum === arg;
+      return getDigitsSum(input) === arg;
     },
   },
   {
@@ -232,7 +245,7 @@ const rules = [
     label: () => 'Consonants must outnumber vowels. Most likely this is already true',
     check: (input) => {
       const consonants = input.match(/[b-df-hj-np-tv-z]/gi) || [];
-      const vowels = input.match(/[aeiou]/gi) || [];
+      const vowels = getVowels(input)
 
       return consonants.length > vowels.length;
     },
@@ -383,7 +396,7 @@ const rules = [
   },
   {
     label: () => 'You\'re almost there! Include the number of vowels (a, e, i, o, u) in your password, in English words',
-    check: (input) => includesIgnoreCase(spaced(input), spaced(toWords(input.match(/[aeiou]/gi)?.length ?? 0))),
+    check: (input) => includesIgnoreCase(spaced(input), spaced(toWords(getVowels(input).length ?? 0))),
   },
   {
     label: () => 'Are you sure about this password? Type "yes, I am sure" in reverse',
@@ -540,11 +553,60 @@ function checkAllRules(text, startingFrom = 0) {
   return areAllPreviousValid
 }
 
+// Sidebar
+
+const boolText = (value) => value ? 'on' : 'off'
+
+function defaultToggle(index, func) {
+  const option = options[index]
+  const value = !option.value
+  option.value = value
+
+  $(`#option-${index} > span`).html(boolText(value))
+  func(value)
+}
+
+const options = [
+  {
+    label: 'Digit sum counter', value: false,
+    func: (index) => defaultToggle(index, (value) => $('#digit-count-p').toggleClass('hidden', !value)),
+  },
+  {
+    label: 'Vowel counter', value: false,
+    func: (index) => defaultToggle(index, (value) => $('#vowel-count-p').toggleClass('hidden', !value)),
+  },
+  {
+    label: 'Password length counter', value: false,
+    func: (index) => defaultToggle(index, (value) => $('#chars-count-p').toggleClass('hidden', !value)),
+  },
+]
+
+const $digitCount = $('#digit-count')
+const $vowelCount = $('#vowel-count')
+const $charsCount = $('#chars-count')
+function updateHelpingMenu(password) {
+  const digits = getDigitsSum(password) 
+  $digitCount.text(digits === null ? 'none' : digits)
+  $vowelCount.text(getVowels(password).length)
+  $charsCount.text(countChars(password))
+}
+
 // Main function
 
 function main() {
-  const rulesDiv = $('#rules')
+  const sbOptionsDiv = $('#sb-options')
+  options.forEach((option, index) => {
+    const button = $(`<button id="option-${index}"></button>`)
+    button.html(`${option.label}: <span>${boolText(option.value)}</span>`)
+    button.on('click', () => option.func(index, button))
+    sbOptionsDiv.append(button)
+  })
 
+  $('#sb-button').on('click', () => {
+    $('#sidebar').toggleClass('shown')
+  })
+
+  const rulesDiv = $('#rules')
   rules.forEach((rule, index) => {
     rulesDiv.append(`
       <div id="rule-${index}" class="rule hidden" style="order: ${rules.length - index};">
@@ -561,12 +623,12 @@ function main() {
   })
 
   const input = $('#password-input')
-
   input.on({
     'input': () => {
       lastTypedAt = Date.now()
       const password = input.val();
       checkAllRules(password)
+      updateHelpingMenu(password)
     }
   })
 

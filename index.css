@@ -3,16 +3,19 @@
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
 
   color-scheme: light dark;
-  --background-color: light-dark(white, #121212);
+  --background-color: light-dark(#f8f5f5, #121212);
 
-  --background-element: light-dark(#fffcf8, #3a3a38);
+  --background-element: light-dark(#f9f8f6, #181818);
   --border-color: light-dark(#e0ad1f99, #e0ad1f99);
+
+  --button-color: light-dark(#ebebebd5, #2b2b2a59);
+  --hairline-color: light-dark(#d8d8d2, #2b2b2a);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-
+  
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -134,6 +137,84 @@ body {
 .bottom-margin {
   order: 99999;
   min-height: 1rem;
+}
+
+
+
+#sidebar {
+  --sidebar-width: min(25rem, 100vw);
+  --sidebar-padding: 1rem;
+  transition: left 0.3s, background-color 0.3s;
+  position: fixed;
+  top: 0;
+  min-height: 100vh;
+  left: calc(3 * var(--sidebar-padding) - var(--sidebar-width)); /* padding - width = good */
+  width: var(--sidebar-width);
+  padding: var(--sidebar-padding);
+  background-color: transparent; /* not background color because it might block the password input */
+}
+
+#sidebar.shown {
+  left: 0;
+  border-right: 0.1rem solid var(--hairline-color);
+  background-color: var(--background-element);
+}
+
+#sidebar.shown #sb-button {
+  transform: rotate(180deg);
+  background-color: var(--background-element);
+}
+
+#sidebar.shown #sb-options {
+  opacity: 1;
+}
+
+#sb-button-row {
+  height: 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 2.3rem;
+}
+
+#sb-button {
+  transition: transform 0.2s;
+  background-color: var(--button-color);
+  border: none;
+  width: 3rem;
+  height: 3rem;
+  font-size: 2.3rem;
+}
+
+#sb-options {
+  transition: opacity 0.4s;
+  opacity: 0;
+  margin-top: 1rem;
+  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+#sb-options button {
+  font-size: 1.6rem;
+  padding: 0.4rem 1rem;
+  background-color: var(--button-color);
+  border: none;
+  text-align: start;
+  display: flex;
+  justify-content: space-between;
+}
+
+#helping-menu {  
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#helping-menu p {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.8rem;
 }
 
 /* 1 rem equals 10 px or 8px on smaller devices */
